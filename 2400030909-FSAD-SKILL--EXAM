@@ -1,0 +1,85 @@
+```java
+package com.klef.fsad.exam;
+
+import org.hibernate.Session;
+import org.hibernate.SessionFactory;
+import org.hibernate.Transaction;
+import org.hibernate.cfg.Configuration;
+import org.hibernate.query.Query;
+
+import javax.persistence.*;
+import java.util.Date;
+import java.util.List;
+
+@Entity
+@Table(name="transport")
+class Transport
+{
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private int id;
+
+    private String name;
+    private String status;
+
+    @Temporal(TemporalType.DATE)
+    private Date date;
+
+    public Transport(){}
+
+    public Transport(String name, Date date, String status)
+    {
+        this.name = name;
+        this.date = date;
+        this.status = status;
+    }
+
+    public int getId(){ return id; }
+    public String getName(){ return name; }
+    public Date getDate(){ return date; }
+    public String getStatus(){ return status; }
+}
+
+public class ClientDemo
+{
+    public static void main(String[] args)
+    {
+        Configuration cfg = new Configuration().configure()
+                .addAnnotatedClass(Transport.class);
+
+        SessionFactory sf = cfg.buildSessionFactory();
+        Session session = sf.openSession();
+
+        // Insert Records using Persistent Object
+        Transaction tx = session.beginTransaction();
+
+        Transport t1 = new Transport("Bus", new Date(), "Available");
+        Transport t2 = new Transport("Train", new Date(), "Running");
+
+        session.save(t1);
+        session.save(t2);
+
+        tx.commit();
+
+        // View All Records using HQL with Named Parameter
+        session.beginTransaction();
+
+        Query<Transport> query =
+                session.createQuery("from Transport t where t.name like :n", Transport.class);
+
+        query.setParameter("n", "%");
+
+        List<Transport> list = query.list();
+
+        for(Transport t : list)
+        {
+            System.out.println(t.getId()+" "+t.getName()+" "+t.getDate()+" "+t.getStatus());
+        }
+
+        session.getTransaction().commit();
+
+        session.close();
+        sf.close();
+    }
+}
+```
